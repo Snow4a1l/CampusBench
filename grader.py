@@ -2,7 +2,7 @@
 import math
 import re
 
-from questions import GROUPS, ITEMS, VERSION
+from questions import GROUPS, ITEMS, VERSION, TRUTH, PREDICTIONS
 
 
 def obj(value):
@@ -153,12 +153,16 @@ def grade(first, second, evidence):
 
     a, b = obj(first.get("E1")), obj(second.get("E1"))
     ideas = seq(a.get("ideas"))
+    maes = [sum(abs(x - y) for x, y in zip(row, TRUTH)) / len(TRUTH) for row in PREDICTIONS]
+    reported = seq(b.get("mae"))
+    best = min(range(1, len(maes)), key=maes.__getitem__)
     add("E1",
         ("~两个不同文本，均提到可用时间或窗口特征", len(ideas) == 2 and txt(ideas[0]) != txt(ideas[1])
          and all(hit(i, "时|日|周|星期|窗口|分钟|滞后|近期|历史|高峰|午|晚") for i in ideas)),
         ("=按时间留出并选对指标", equal(a.get("train"), 1) and equal(a.get("test"), 2) and txt(a.get("metric")).upper() == "MAE"),
-        ("=三组误差", equal(b.get("mae"), [2, 1, 4/3]) or equal(b.get("mae"), [2, 1, 1.33])),
-        ("~选出最优并在图中比较", equal(b.get("pick"), 1) and has(b.get("show"), "基线|中位数", "方案|模型|方法|预测|拓展", "图|柱|条形|折线")))
+        ("=三组误差", len(reported) == len(maes) and all(type(x) in (int, float) and 0 <= x < 100
+         and abs(x - m) <= .005 for x, m in zip(reported, maes))),
+        ("~选出最优并在图中比较", equal(b.get("pick"), best) and has(b.get("show"), "基线|中位数", "方案|模型|方法|预测|拓展", "图|柱|条形|折线")))
     a, b = obj(first.get("E2")), obj(second.get("E2"))
     old = [([(60, 1), (90, 2)], 80), ([(30, 3), (90, 1)], 45), ([], None)]
     mixed = [([(80, 1), (5, 3, False), (92, 2, True)], 88), ([(60, 3, True), (100, 1)], 70)]

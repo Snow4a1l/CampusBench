@@ -43,6 +43,11 @@ class Scoring(unittest.TestCase):
         second["E2"]["filter"] = "flagTrue"
         self.assertEqual(assess(first, second)["earned"], 2)
 
+    def test_mean_absolute_errors(self):
+        for values, points in [([1.67, 1, 1.33], 1), ([5/3, 1, 4/3], 1),
+                               ([2, 1, 1.33], 0), ([1.67, True, 1.33], 0)]:
+            self.assertEqual(assess({}, {"E1": {"mae": values}})["earned"], points)
+
     def test_citation_binding(self):
         s = "学生当堂测验提高8分[A]。访谈报告更有信心[B]。迁移差异不显著[C]，这不能推断有长期效果。"
         self.assertEqual(assess({"W1": s})["earned"], 2)
