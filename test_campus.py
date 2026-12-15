@@ -100,4 +100,3 @@ class LocalRun(unittest.TestCase):
                 self.cli("web", forbidden, "--save", "D1")
         with self.assertRaises(ValueError):
             campus.resume("../")
-
