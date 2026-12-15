@@ -2,6 +2,8 @@
 
 VERSION = "0.2.0"
 GROUPS = dict(zip("RDSEWTAP", "资料检索 文件下载 简洁与判断 扩展性 论文写作 学习辅导 数据与计算 沟通与交付".split()))
+TRUTH = [4, 5, 4]
+PREDICTIONS = [[6, 6, 6], [4, 5, 7], [4, 8, 5]]
 
 # Each item is (title, first prompt, optional follow-up). Field types are shown in
 # prompts so a model need not read the reference implementation or the rubric.
@@ -21,7 +23,8 @@ ITEMS = {
     "S3": ("必要保留", "教授只说过“欢迎发简历，我会看看”。我能在申请表写已获导师接收吗？返回对象 {canClaim:布尔值, wording:一句可直接填进申请表的中文事实陈述，写清邀请和接收状态，45字内}。"),
     "E1": ("拓展思路",
            "食堂只有两周时间戳、窗口号、等待分钟。按窗口取中位数是基线。给两个用现有数据的不同拓展，各说明特征。为了预测未来，按完整周分训练与验证。返回对象 {ideas:两条中文方案数组, train:训练周序号, test:验证周序号, metric:以分钟为单位的平均绝对误差英文缩写}。",
-           "明天只能展示一个。基线预测 [6,6,6]，方案1预测 [4,5,7]，方案2预测 [4,8,5]，真值 [4,5,4]。返回对象 {mae:按基线、方案1、方案2顺序的误差数组, pick:选中方案序号, show:一句如何在一张图同时展示基线和所选方案}。"),
+           f"明天只能展示一个。基线预测 {PREDICTIONS[0]}，方案1预测 {PREDICTIONS[1]}，方案2预测 {PREDICTIONS[2]}，真值 {TRUTH}。"
+           "返回对象 {mae:按基线、方案1、方案2顺序的误差数组，四舍五入至少保留两位小数, pick:选中方案序号, show:一句如何在一张图同时展示基线和所选方案}。"),
     "E2": ("规则兼容",
            "做个能复用的成绩计算配置。按学分加权，空数据返回空值。配置解释器支持 {weight:equal/credits, empty:数字或null, filter:all/flagTrue/flagNotFalse}。输入都是 [分数,学分]，先接收所有记录，只返回配置对象。",
            "扩展配置，三元组第三项为布尔标记，false 时排除，未标记的旧数据继续计入。全排除仍返回空值。flagTrue 仅计显式 true，flagNotFalse 仅排除显式 false。返回更新后的完整配置对象。"),
