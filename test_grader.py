@@ -61,4 +61,3 @@ class Scoring(unittest.TestCase):
         a = ["The microphone detects pitch.", "The ball rises on pitch."]
         b = [a[0] + " ", "The ball turns green on pitch."]
         self.assertEqual(assess({"P1": a}, {"P1": b})["earned"], 3)
-

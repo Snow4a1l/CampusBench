@@ -159,4 +159,3 @@ def evidence(state, files):
             "clean": set(files["D3"]) == {"scores.csv"},
         },
     }
-
