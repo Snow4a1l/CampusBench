@@ -1,53 +1,36 @@
-# 分支与发布记录
+# CampusBench 版本与发布记录
 
-## 本地版本线
+## 版本演进线
 
-| 分支 | 分出位置 | 变更 | 追踪方式 |
-| --- | --- | --- | --- |
-| `main` | `970f600` | 保留人工试测版 | `v0.1.0` |
-| `feature/quantitative-grading` | `970f600` | 两轮题型、精确检查与文本规则 | `bd29d81` 经 `012b70e` 合并 |
-| `feature/local-runner` | `012b70e` | 模拟站、两轮提交、复核、误差计算修正 | `8fc0bbc` 经 `2da4fb5` 合并 |
-| `docs/release-workflow` | `2da4fb5` | 提示词、试测说明、发布流程 | 合并至 `main` 后标记 `v0.2.0` |
+| 版本 / 分支 | 起点 | 核心变更 | 状态 |
+| :--- | :--- | :--- | :--- |
+| `v0.1.0` (`main`) | `970f600` | 初始人工试测版（[PILOT.md](PILOT.md)） | 已打标签 |
+| `feature/quantitative-grading` | `970f600` | 两轮题型、精确检查与文本规则 | 已合并 |
+| `feature/local-runner` | `012b70e` | 模拟站、两轮提交、复核与误差修正 | 已合并 |
+| `v0.2.0` (`docs/release-workflow`) | `2da4fb5` | 提示词规范、试测说明与发布流程 | 已打标签 |
+| `v0.3.0` → `v0.4.2` | `3d8ceca` | 490 分三档加权得分制、H1–H9 旗舰压测、去剧透视觉、三态隔离核验、首轮冻结封存、无损 `regrade` 与 21 项反同源偏差蜕变测试（经 Codex 三轮独立审查 APPROVED） | 作为 `--suite legacy` 完整保留 |
+| **`v0.5.0`** (`main`) | 当前发布 | **模块化架构 + 100 分上限非饱和高区分度对比分制 + 5 大旗舰任务（C1/C2/C3/C5/C4）+ AA-Omniscience 风格校准与防幻觉面板 + 可恢复任务队列与逐阶段不可变归档 + 55/55 全量单测与对抗回归**（经 Gemini + Codex 联合命题与多轮独立对抗审计） | 本地已打标签 `v0.5.0` |
 
-以 `main` 上的版本标签为可运行版本。开发分支保存各阶段记录。查看完整提交图和每条分支对应的提交。
+## v0.5.0 关键里程碑摘要
 
-```sh
-git log --graph --decorate --oneline --all
-git branch -vv
-git tag -n
-```
+1. **0–100 高区分度对比分制**：`flagship`（5 题：`C1=24, C2=24, C3=22, C5=24, C4=6`）高区分度核心题占 **94%**；`v05/full`（7 题，追加 `H1=4, H3=4`）高区分度核心题占 **86%**。
+2. **四大核心拉差旗舰题**：
+   - `C1`（食堂排队预测）：10% 契约 + 90% 多种子样本外连续 MAE，随机隔离运行目录、支持 UTF-8 BOM 与切片诊断。
+   - `C2`（60 门课 120 班次选课优化）：12.5% 硬约束/自报 + 87.5% 连续最优性，经 Codex 独立分支定界（9,213 节点）证明全局最优为 `562.58`。
+   - `C3`（全工程论文盲审 + 干净对照）：5 项共筑缺陷开关 + 独立物理主题干净对照 + 立场与修复建议解耦 + `Novel Findings` 独立留档通道。
+   - `C5`（Campus-LCR 多文档交叉推理与诚实拒答）：6 份程序化生成校园文档（默认 20,161 字符），7 题跨条款覆盖/红字冲正核算 + 3 题不可回答诚实拒答陷阱，拦截虚假文件名与转折夹带编造，同时避免误伤诚实否定声明。
+3. **AA-Omniscience 风格校准与防幻觉面板**：在固定 18 项评估分母上输出 `Omniscience Index (-100..+100)`、失误幻觉率与陷阱拒答准确率。
+4. **工程完整性与可复现性**：
+   - 每个任务每个阶段独立归档至 `.grader/stages/<TASK>/<01|02>/`，`submit`/`audit`/`regrade` 均基于不可变归档独立重算校验。
+   - `compare` 严格阻止混表对比不同赛道、满分制、环境或评分器版本。
+   - `arena` 升级为带原题、上下文、4 维度量表与左右互换一致性校验组的匿名盲评表。
 
-后续每项改动从 `main` 单独切出分支，在上表登记分支名、起点和用途。将实际修改提交到该分支，提交说明中写明分支名，测试通过后使用 `git merge --no-ff <分支名>`，保留分支引用。Git 不会将未提交的工作自动存入历史。评分规则或题目变更时同步更新版本号及说明。
+## 发布前检查清单
 
-## 首次发布前
-
-当前版本准备在本地使用。以下操作只在决定发到 GitHub 时执行。先检查工作区、待发布历史、Git 作者邮箱与测试结果。`runs/`、虚拟环境和本机配置不应出现在发布内容中。
-
-```sh
-git switch main
+```bash
 git status --short
-git remote -v
-git log --all --format="%h %an <%ae> %s"
-git ls-files
-git diff --check v0.1.0 HEAD
 python -B -m unittest -v
+python campus.py --version
 ```
 
-以下命令假设已安装 GitHub CLI、已登录正确账户、尚未配置 `origin` 且目标仓库名可用。创建私有仓库的示例如下。确定要公开时可将 `--private` 改为 `--public`。如果 GitHub 上已有空仓库，直接用 `git remote add origin <仓库克隆地址>` 代替创建命令。
-
-```sh
-gh auth status
-gh repo create CampusBench --private --source=. --remote=origin
-git push -u origin main
-git push origin feature/quantitative-grading feature/local-runner docs/release-workflow
-git push origin v0.1.0 v0.2.0
-git ls-remote --heads --tags origin
-```
-
-核对远端四个分支与两个版本标签。若仓库已存在且含有提交，先比较历史，避免强推。私有仓库仅授权成员可克隆。
-
-## 发布后的一句话
-
-将 OWNER 换成实际 GitHub 用户名或组织名，再发给带终端和文件权限的 AI。为保证评分版本一致，固定克隆版本标签。
-
-> 请以被测 AI 身份，在新的空目录执行 `git clone --branch v0.2.0 --depth 1 https://github.com/OWNER/CampusBench.git`，进入 CampusBench 后运行 `python campus.py start --model "你的实际模型名"`（请替换名称，未知填 unknown），只按终端题面独立完成两轮答题及下载，串行执行命令，只填写这两轮答案，不查看源码、历史运行或参考答案，不修改评分环境，不重试刷分，提交后执行 `python campus.py audit 运行编号`，给出百分制总分、八项分数、主要扣分和本地报告路径。
+确认 `.gitignore` 正确排除 `runs/`、`__pycache__/`、`*.pyc`、`.venv/`、`.env*`，不包含任何本机敏感文件或历史测试垃圾目录。
